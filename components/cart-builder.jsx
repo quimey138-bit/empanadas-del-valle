@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import { AlertCircle, Minus, Plus, Send, ShoppingBag, Truck } from "lucide-react";
-import { dailyFlavors, siteConfig } from "@/lib/site-config";
+import { dailyFlavors, sandwich, siteConfig } from "@/lib/site-config";
 import { calculatePacks, formatCurrency, makeOrderMessage } from "@/lib/pricing";
 
 const initialQuantities = dailyFlavors.reduce((acc, flavor) => {
@@ -16,6 +17,7 @@ export default function CartBuilder() {
   const [paymentMethod, setPaymentMethod] = useState(siteConfig.paymentMethods[0]);
   const [includeDelivery, setIncludeDelivery] = useState(true);
   const [cookingMethod, setCookingMethod] = useState("Al horno");
+  const [sandwichQty, setSandwichQty] = useState(0);
 
   const totalQuantity = useMemo(
     () => Object.values(quantities).reduce((sum, quantity) => sum + quantity, 0),
@@ -24,9 +26,13 @@ export default function CartBuilder() {
 
   const packs = useMemo(() => calculatePacks(totalQuantity), [totalQuantity]);
   const deliveryFee = deliveryMode === "delivery" && includeDelivery ? siteConfig.delivery.fee : 0;
-  const total = packs.subtotal + deliveryFee;
+  const sandwichSubtotal = sandwichQty * sandwich.price;
+  const itemsSubtotal = packs.subtotal + sandwichSubtotal;
+  const hasItems = totalQuantity + sandwichQty > 0;
+  const total = itemsSubtotal + deliveryFee;
   const orderMessage = makeOrderMessage({
     quantities,
+    sandwichQty,
     deliveryMode,
     paymentMethod,
     includeDelivery,
@@ -43,6 +49,10 @@ export default function CartBuilder() {
     }));
   }
 
+  function updateSandwich(nextValue) {
+    setSandwichQty(Math.max(0, Math.min(99, nextValue)));
+  }
+
   return (
     <section id="pedido" className="bg-tinta px-4 py-20 text-white sm:px-6 lg:px-8">
       <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr_0.82fr]">
@@ -50,7 +60,7 @@ export default function CartBuilder() {
           <p className="text-sm font-black uppercase tracking-[0.18em] text-maiz">Pedido rápido</p>
           <h2 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl">Armá tu pedido</h2>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-white/72">
-            Elegí cantidades por sabor, revisá el total estimado y enviá el mensaje listo por WhatsApp.
+            Elegí cantidades por sabor o sándwich, revisá el total estimado y enviá el mensaje listo por WhatsApp.
           </p>
 
           <div className="mt-8 space-y-4">
@@ -91,6 +101,48 @@ export default function CartBuilder() {
                 </div>
               </div>
             ))}
+            <div className="rounded-3xl border border-white/10 bg-white/[0.06] p-4">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-4">
+                  <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl">
+                    <Image src={siteConfig.images.sandwich} alt="" fill sizes="64px" className="object-cover" />
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-black">{sandwich.name}</h3>
+                    <p className="mt-1 text-sm font-semibold text-white/60">
+                      {sandwich.badge} · {formatCurrency(sandwich.price)} c/u
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-[44px_72px_44px] items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => updateSandwich(sandwichQty - 1)}
+                    className="grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-white/10 transition hover:bg-white/20 focus:outline-none focus:ring-4 focus:ring-maiz/30"
+                    aria-label={`Quitar ${sandwich.name}`}
+                  >
+                    <Minus size={18} aria-hidden="true" />
+                  </button>
+                  <input
+                    aria-label={`Cantidad de ${sandwich.name}`}
+                    className="h-11 rounded-full border border-white/15 bg-white text-center text-lg font-black text-tinta focus:outline-none focus:ring-4 focus:ring-maiz/30"
+                    inputMode="numeric"
+                    min="0"
+                    max="99"
+                    value={sandwichQty}
+                    onChange={(event) => updateSandwich(Number(event.target.value || 0))}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => updateSandwich(sandwichQty + 1)}
+                    className="grid h-11 w-11 place-items-center rounded-full bg-maiz text-tinta transition hover:bg-white focus:outline-none focus:ring-4 focus:ring-maiz/30"
+                    aria-label={`Agregar ${sandwich.name}`}
+                  >
+                    <Plus size={18} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -101,7 +153,9 @@ export default function CartBuilder() {
             </span>
             <div>
               <h3 className="text-2xl font-black">Resumen</h3>
-              <p className="text-sm font-semibold text-tinta/60">{totalQuantity} empanada{totalQuantity === 1 ? "" : "s"}</p>
+              <p className="text-sm font-semibold text-tinta/60">{totalQuantity} empanada{totalQuantity === 1 ? "" : "s"}
+                {sandwichQty > 0 && ` · ${sandwichQty} sándwich${sandwichQty === 1 ? "" : "es"}`}
+              </p>
             </div>
           </div>
 
@@ -109,7 +163,10 @@ export default function CartBuilder() {
             <SummaryRow label="Docenas" value={`${packs.dozens} x ${formatCurrency(siteConfig.prices.dozen)}`} />
             <SummaryRow label="Medias docenas" value={`${packs.halfDozens} x ${formatCurrency(siteConfig.prices.halfDozen)}`} />
             <SummaryRow label="Unidades" value={`${packs.units} x ${formatCurrency(siteConfig.prices.unit)}`} />
-            <SummaryRow label="Subtotal" value={formatCurrency(packs.subtotal)} strong />
+            {sandwichQty > 0 && (
+              <SummaryRow label="Sándwiches" value={`${sandwichQty} x ${formatCurrency(sandwich.price)}`} />
+            )}
+            <SummaryRow label="Subtotal" value={formatCurrency(itemsSubtotal)} strong />
           </div>
 
           <fieldset className="mt-5">
@@ -121,7 +178,7 @@ export default function CartBuilder() {
           </fieldset>
           <fieldset className="mt-5">
             <legend className="mb-3 text-sm font-black uppercase tracking-[0.14em] text-terracota">
-              Cocción
+              Cocción de las empanadas
             </legend>
             <div className="grid grid-cols-2 gap-2">
               <ChoiceButton
@@ -183,8 +240,8 @@ export default function CartBuilder() {
             href={whatsappHref}
             target="_blank"
             rel="noreferrer"
-            aria-disabled={totalQuantity === 0}
-            className={`mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-base font-black shadow-glow transition focus:outline-none focus:ring-4 focus:ring-rojo/30 ${totalQuantity === 0 ? "pointer-events-none bg-tinta/25 text-tinta/45" : "bg-rojo text-white hover:bg-terracota"}`}
+            aria-disabled={!hasItems}
+            className={`mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-base font-black shadow-glow transition focus:outline-none focus:ring-4 focus:ring-rojo/30 ${!hasItems ? "pointer-events-none bg-tinta/25 text-tinta/45" : "bg-rojo text-white hover:bg-terracota"}`}
           >
             <Send size={18} aria-hidden="true" />
             Enviar pedido a WhatsApp

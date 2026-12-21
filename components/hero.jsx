@@ -73,12 +73,14 @@ export default function Hero() {
               className="photo-polish object-cover"
               priority
             />
+            {/* PROMO RÁPIDA (desactivada por ahora). Para volver a mostrarla, borrá este comentario.
             <div className="absolute inset-x-4 bottom-4 rounded-3xl border border-white/35 bg-white/90 p-4 shadow-soft backdrop-blur-md sm:p-5">
               <p className="text-sm font-bold uppercase tracking-[0.16em] text-rojo">Promo rápida</p>
               <p className="mt-1 text-2xl font-black text-tinta">
                 12 por {formatCurrency(siteConfig.prices.dozen)} · 6 por {formatCurrency(siteConfig.prices.halfDozen)}
               </p>
             </div>
+            */}
           </div>
         </div>
       </div>

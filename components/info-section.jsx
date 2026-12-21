@@ -51,7 +51,7 @@ export default function InfoSection() {
           <InfoCard
             icon={Instagram}
             title="Instagram"
-            text="@empa.nadasdelvalle"
+            text="@empanadasdelvalle.ok"
             href={siteConfig.instagramUrl}
             action="Ver perfil"
           />

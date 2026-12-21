@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Clock3, Plus, Star } from "lucide-react";
-import { dailyFlavors, preorderFlavors, siteConfig } from "@/lib/site-config";
+import { dailyFlavors, preorderFlavors, sandwich, siteConfig } from "@/lib/site-config";
+import { formatCurrency } from "@/lib/pricing";
 
 export default function MenuSection() {
   return (
@@ -37,6 +38,37 @@ export default function MenuSection() {
               </a>
             </article>
           ))}
+        </div>
+
+        <div className="mt-8 grid gap-5 overflow-hidden rounded-[2rem] border border-tinta/10 bg-white shadow-soft lg:grid-cols-[0.95fr_1fr]">
+          <div className="relative min-h-72 lg:min-h-full">
+            <Image
+              src={siteConfig.images.sandwich}
+              alt="Sándwiches de milanesa XL con lechuga, tomate y huevo frito"
+              fill
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              className="photo-polish object-cover"
+            />
+          </div>
+          <div className="p-6 sm:p-8 lg:p-10">
+            <span className="inline-flex items-center gap-1 rounded-full bg-crema px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-terracota">
+              <Star size={13} aria-hidden="true" />
+              {sandwich.badge}
+            </span>
+            <h3 className="mt-5 text-3xl font-black text-tinta sm:text-4xl">{sandwich.name}</h3>
+            <p className="mt-3 text-lg leading-8 text-tinta/70">{sandwich.description}</p>
+            <p className="mt-5 text-3xl font-black text-rojo">
+              {formatCurrency(sandwich.price)}
+              <span className="ml-2 text-base font-bold text-tinta/60">por unidad</span>
+            </p>
+            <a
+              href="#pedido"
+              className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-tinta px-6 text-sm font-black text-white transition hover:bg-rojo focus:outline-none focus:ring-4 focus:ring-maiz/40"
+            >
+              <Plus size={18} aria-hidden="true" />
+              Sumar al pedido
+            </a>
+          </div>
         </div>
 
         <div className="mt-8 grid gap-5 overflow-hidden rounded-[2rem] border border-terracota/20 bg-terracota text-white shadow-soft lg:grid-cols-[1fr_0.9fr]">
