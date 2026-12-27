@@ -96,7 +96,7 @@ export default function HeroCarousel() {
         </div>
 
         <div className="absolute inset-x-4 bottom-4 rounded-3xl border border-white/35 bg-white/92 p-4 shadow-soft backdrop-blur-md sm:p-5">
-          <p className="text-sm font-bold uppercase tracking-[0.16em] text-rojo">Promos con sándwich</p>
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-rojo">Promos con Sánguches</p>
           <ul className="mt-2 space-y-2">
             {promos.map((promo) => (
               <li key={promo.id}>
