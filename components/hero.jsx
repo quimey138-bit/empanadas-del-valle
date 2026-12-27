@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowDown, MessageCircle, Sparkles } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
 import { formatCurrency } from "@/lib/pricing";
+import HeroCarousel from "@/components/hero-carousel";
 
 export default function Hero() {
   return (
@@ -63,26 +64,7 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="relative z-10 flex-1 pb-8 lg:pb-0">
-          <div className="relative mx-auto aspect-[4/5] max-h-[720px] overflow-hidden rounded-[2rem] bg-terracota shadow-soft">
-            <Image
-              src={siteConfig.images.hero}
-              alt="Empanadas artesanales recién horneadas sobre tabla de madera"
-              fill
-              sizes="(min-width: 1024px) 46vw, 100vw"
-              className="photo-polish object-cover"
-              priority
-            />
-            {/* PROMO RÁPIDA (desactivada por ahora). Para volver a mostrarla, borrá este comentario.
-            <div className="absolute inset-x-4 bottom-4 rounded-3xl border border-white/35 bg-white/90 p-4 shadow-soft backdrop-blur-md sm:p-5">
-              <p className="text-sm font-bold uppercase tracking-[0.16em] text-rojo">Promo rápida</p>
-              <p className="mt-1 text-2xl font-black text-tinta">
-                12 por {formatCurrency(siteConfig.prices.dozen)} · 6 por {formatCurrency(siteConfig.prices.halfDozen)}
-              </p>
-            </div>
-            */}
-          </div>
-        </div>
+        <HeroCarousel />
       </div>
     </section>
   );
