@@ -15,7 +15,7 @@ export default function SiteFooter() {
           </div>
         </div>
         <p className="max-w-xl text-sm leading-6 text-white/60">
-          {siteConfig.slogan}. WhatsApp, horarios, redes y dirección quedan pendientes para completar en configuración.
+          {siteConfig.slogan}.
         </p>
       </div>
     </footer>
